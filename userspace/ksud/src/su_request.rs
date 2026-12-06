@@ -73,6 +73,7 @@ impl SudaemonLockGuard {
             .read(true)
             .write(true)
             .create(true)
+            .truncate(false)
             .mode(0o600)
             .open(defs::SUDAEMON_LOCK_PATH)
             .with_context(|| format!("failed to open {}", defs::SUDAEMON_LOCK_PATH))?;
@@ -242,7 +243,7 @@ fn handle_request(mut stream: UnixStream, pending: &Pending, fields: &[&str]) ->
     let (reqid, is_leader) = {
         let mut guard = pending.lock().unwrap();
         let existing = guard.by_uid.get(&uid).copied();
-        if let Some(active_id) = existing
+        let res = if let Some(active_id) = existing
             && let Some(entry) = guard.by_reqid.get_mut(&active_id)
         {
             entry.waiters.push(tx);
@@ -258,7 +259,9 @@ fn handle_request(mut stream: UnixStream, pending: &Pending, fields: &[&str]) ->
             );
             guard.by_uid.insert(uid, id);
             (id, true)
-        }
+        };
+        drop(guard);
+        res
     };
 
     if is_leader {

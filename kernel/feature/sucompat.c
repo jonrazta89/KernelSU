@@ -93,10 +93,13 @@ static inline bool su_request_gate(uid_t uid)
 
 // Authoritative check used at marking time only (app spawn / profile change /
 // feature toggle), so the per-app allowlist lookup is off the syscall fast path.
-// A candidate is an app that has no app profile yet - neither granted nor denied.
+// A candidate is an app with no profile yet, or one whose root permission was
+// revoked back to the default non-root profile. Apps with an explicit custom
+// non-root profile stay untraced.
 bool ksu_su_request_should_trace(uid_t uid)
 {
     struct app_profile *profile;
+    bool should_trace = true;
 
     if (!su_request_gate(uid))
         return false;
@@ -106,10 +109,10 @@ bool ksu_su_request_should_trace(uid_t uid)
     rcu_read_unlock();
 
     if (profile) {
+        should_trace = !profile->allow_su && profile->nrp_config.use_default;
         ksu_put_app_profile(profile);
-        return false;
     }
-    return true;
+    return should_trace;
 }
 
 static char __user *ksud_user_path(void)

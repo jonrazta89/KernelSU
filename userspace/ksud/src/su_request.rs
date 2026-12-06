@@ -148,17 +148,16 @@ fn handle_request(mut stream: UnixStream, pending: &Pending, fields: &[&str]) ->
         return Ok(());
     }
 
-    let allow = match rx.recv_timeout(DECISION_TIMEOUT) {
-        Ok(decision) => decision,
-        Err(_) => {
-            info!("su request #{reqid} timed out, denying");
-            false
-        }
-    };
+    let allow = rx.recv_timeout(DECISION_TIMEOUT).unwrap_or_else(|_| {
+        info!("su request #{reqid} timed out, denying");
+        false
+    });
     pending.lock().unwrap().remove(&reqid);
 
     let reply = if allow { "allow\n" } else { "deny\n" };
-    stream.write_all(reply.as_bytes()).context("write decision")?;
+    stream
+        .write_all(reply.as_bytes())
+        .context("write decision")?;
     info!("su request #{reqid}: {}", reply.trim_end());
     Ok(())
 }
@@ -171,7 +170,8 @@ fn handle_reply(pending: &Pending, fields: &[&str]) -> Result<()> {
         .context("missing/invalid reqid in REPLY")?;
     let allow = matches!(fields.get(2).copied(), Some("allow"));
 
-    if let Some(tx) = pending.lock().unwrap().remove(&reqid) {
+    let tx = pending.lock().unwrap().remove(&reqid);
+    if let Some(tx) = tx {
         // The receiver may already be gone (timed out); ignore send errors.
         let _ = tx.send(allow);
     } else {
@@ -182,7 +182,10 @@ fn handle_reply(pending: &Pending, fields: &[&str]) -> Result<()> {
 
 /// Launch the manager's popup activity for this request.
 fn launch_prompt(reqid: u64, uid: u32, pid: i32) -> Result<()> {
-    let component = format!("{}/me.weishu.kernelsu.ui.SuRequestActivity", manager_package());
+    let component = format!(
+        "{}/me.weishu.kernelsu.ui.SuRequestActivity",
+        manager_package()
+    );
     let status = Command::new("am")
         .args([
             "start",

@@ -118,7 +118,10 @@ fn handle_su_request(uid_str: &str) -> Result<()> {
     // Never let this marker survive into the shell or a re-exec; it would loop.
     unsafe { env::remove_var("KSU_SU_REQUEST") };
 
-    let allow = crate::su_request::request_decision(uid).unwrap_or(false);
+    let allow = crate::su_request::request_decision(uid).unwrap_or_else(|e| {
+        error!("su request decision failed for uid={uid}: {e:#}");
+        false
+    });
     if !allow {
         eprintln!(
             "{}: permission denied",
@@ -129,9 +132,16 @@ fn handle_su_request(uid_str: &str) -> Result<()> {
 
     // Re-exec the real su. We are root in the KernelSU domain, so the kernel
     // routes it through the normal granted path (installs the session fd, etc.).
+    // Restore standard Android environment variables since the kernel sanitized
+    // envp to only KSU_SU_REQUEST=<uid>.
     let args: Vec<String> = env::args().skip(1).collect();
     let mut command = Command::new("/system/bin/su");
-    command.args(&args).arg0("su");
+    command
+        .args(&args)
+        .arg0("su")
+        .env("PATH", crate::su_request::ANDROID_ENV_PATH)
+        .env("ANDROID_ROOT", "/system")
+        .env("ANDROID_DATA", "/data");
     Err(command.exec().into())
 }
 

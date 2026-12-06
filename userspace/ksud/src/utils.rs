@@ -273,10 +273,6 @@ pub fn install(libadbroot: Option<PathBuf>, data_path: Option<PathBuf>) -> Resul
         }
     }
 
-    if let Err(e) = crate::su_request::ensure_sudaemon_running() {
-        log::warn!("failed to start su-request daemon after install: {e:#}");
-    }
-
     Ok(())
 }
 

@@ -113,6 +113,42 @@ fn manager_package() -> &'static str {
     PKG.get_or_init(|| defs::DEFAULT_PACKAGE_NAME.to_string())
 }
 
+/// Check if `uid` belongs to the KernelSU Manager app itself by reading
+/// `/data/system/packages.list`. Prompting the manager for its own `su` call
+/// would deadlock its splash/startup screen if its signing key didn't match
+/// the currently loaded `kernelsu.ko`.
+fn is_manager_uid(uid: u32) -> bool {
+    let app_id = uid % 100_000;
+    let Ok(content) = std::fs::read_to_string("/data/system/packages.list") else {
+        return false;
+    };
+    let pkg = manager_package();
+    content.lines().any(|line| {
+        let mut parts = line.split_whitespace();
+        parts.next() == Some(pkg)
+            && parts
+                .next()
+                .and_then(|s| s.parse::<u32>().ok())
+                .is_some_and(|id| id == app_id)
+    })
+}
+
+/// Close all inherited file descriptors above stderr so a newly spawned
+/// daemon never holds a caller's stdout/stderr/control pipes open.
+fn close_extra_fds() {
+    let max_fd = unsafe { libc::sysconf(libc::_SC_OPEN_MAX) };
+    let limit = if max_fd > 3 {
+        i32::try_from(max_fd.min(4096)).unwrap_or(1024)
+    } else {
+        1024
+    };
+    for fd in 3..limit {
+        unsafe {
+            libc::close(fd);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Daemon
 // ---------------------------------------------------------------------------
@@ -120,6 +156,7 @@ fn manager_package() -> &'static str {
 /// Spawn `ksud sudaemon` detached, if it is not already running.
 pub fn spawn_sudaemon() -> Result<()> {
     if utils::create_daemon(true)? {
+        close_extra_fds();
         let exe = if Path::new(defs::DAEMON_PATH).exists() {
             defs::DAEMON_PATH
         } else {
@@ -235,6 +272,12 @@ fn handle_request(mut stream: UnixStream, pending: &Pending, fields: &[&str]) ->
         .and_then(|s| s.parse().ok())
         .context("missing/invalid uid in REQ")?;
     let pid: i32 = fields.get(2).and_then(|s| s.parse().ok()).unwrap_or(-1);
+
+    if is_manager_uid(uid) {
+        warn!("ignoring self su request from manager uid={uid} pid={pid}");
+        stream.write_all(b"deny\n").context("write deny")?;
+        return Ok(());
+    }
 
     let (tx, rx) = channel::<bool>();
 

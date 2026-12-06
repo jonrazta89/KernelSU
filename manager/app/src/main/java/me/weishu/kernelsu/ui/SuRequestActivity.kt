@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -37,7 +38,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
+import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.theme.KernelSUTheme
+import me.weishu.kernelsu.ui.theme.ThemeController
 import me.weishu.kernelsu.ui.util.execKsud
 
 private const val TAG = "SuRequest"
@@ -47,6 +50,7 @@ class SuRequestActivity : ComponentActivity() {
 
     private var reqId: Long = -1
     private var uid: Int = -1
+    private var appKey: String = ""
     private var decided = false
     private var timer: CountDownTimer? = null
 
@@ -57,10 +61,26 @@ class SuRequestActivity : ComponentActivity() {
             WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         )
+        handleRequestIntent(intent)
+    }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (!decided && reqId >= 0) {
+            val prevReqId = reqId
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching { execKsud("su-reply --id $prevReqId --deny") }
+            }
+        }
+        timer?.cancel()
+        decided = false
+        handleRequestIntent(intent)
+    }
+
+    private fun handleRequestIntent(intent: Intent) {
         reqId = intent.getLongExtra("ksu_reqid", -1)
         uid = intent.getIntExtra("ksu_uid", -1)
-        val pid = intent.getIntExtra("ksu_pid", -1)
 
         if (reqId < 0 || uid < 0) {
             Log.w(TAG, "invalid su request intent: reqid=$reqId uid=$uid")
@@ -69,17 +89,26 @@ class SuRequestActivity : ComponentActivity() {
         }
 
         val (appLabel, appIcon, pkg) = resolveApp(uid)
-        val appKey = pkg ?: "uid:$uid"
+        appKey = pkg ?: "uid:$uid"
+        val currentReqId = reqId
 
         setContent {
-            KernelSUTheme {
-                SuRequestScreen(
-                    appLabel = appLabel,
-                    packageName = appKey,
-                    appIcon = appIcon,
-                    onGrant = { decide(true, appKey) },
-                    onDeny = { decide(false, appKey) },
-                )
+            val darkSettings = remember {
+                ThemeController.getAppSettings().copy(colorMode = ColorMode.DARK)
+            }
+            KernelSUTheme(
+                appSettings = darkSettings,
+                uiMode = UiMode.Material,
+            ) {
+                key(currentReqId) {
+                    SuRequestScreen(
+                        appLabel = appLabel,
+                        packageName = appKey,
+                        appIcon = appIcon,
+                        onGrant = { decide(true, appKey) },
+                        onDeny = { decide(false, appKey) },
+                    )
+                }
             }
         }
     }
@@ -122,6 +151,13 @@ class SuRequestActivity : ComponentActivity() {
 
     override fun onDestroy() {
         timer?.cancel()
+        if (!decided && reqId >= 0) {
+            decided = true
+            val idToDeny = reqId
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching { execKsud("su-reply --id $idToDeny --deny") }
+            }
+        }
         super.onDestroy()
     }
 
@@ -164,7 +200,9 @@ class SuRequestActivity : ComponentActivity() {
             contentAlignment = Alignment.BottomCenter
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars),
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 tonalElevation = 2.dp,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,

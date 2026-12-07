@@ -81,6 +81,13 @@ data class NavigationBadgeState(
     val moduleUpdatableCount: Int = 0,
 )
 
+enum class BottomBarDestination {
+    Home,
+    SuperUser,
+    Module,
+    Settings,
+}
+
 internal enum class BadgeTone { Alert, Accent }
 
 @Immutable

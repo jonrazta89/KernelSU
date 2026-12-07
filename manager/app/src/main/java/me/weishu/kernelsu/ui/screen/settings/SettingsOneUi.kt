@@ -190,8 +190,9 @@ fun SettingPagerOneUi(
                             featureSummary(uiState.suCompatStatus, R.string.settings_sucompat_summary)
                         },
                         icon = Icons.Filled.Shield,
-                        showChevron = suCompatSupported,
-                        onClick = if (suCompatSupported) ({ showSuCompatDialog = true }) else null,
+                        enabled = suCompatSupported,
+                        showChevron = true,
+                        onClick = { showSuCompatDialog = true },
                     )
                     OneUiDivider()
                     OneUiSwitchItem(
@@ -243,16 +244,15 @@ fun SettingPagerOneUi(
 
             item {
                 OneUiCard {
-                    if (!uiState.isLateLoadMode) {
-                        OneUiSwitchItem(
-                            title = stringResource(R.string.settings_soft_reboot),
-                            summary = stringResource(R.string.settings_soft_reboot_summary),
-                            icon = Icons.Filled.RestartAlt,
-                            checked = uiState.useSoftReboot,
-                            onCheckedChange = actions.onSetUseSoftReboot,
-                        )
-                        OneUiDivider()
-                    }
+                    OneUiSwitchItem(
+                        title = stringResource(R.string.settings_soft_reboot),
+                        summary = stringResource(R.string.settings_soft_reboot_summary),
+                        icon = Icons.Filled.RestartAlt,
+                        enabled = !uiState.isLateLoadMode,
+                        checked = uiState.isLateLoadMode || uiState.useSoftReboot,
+                        onCheckedChange = actions.onSetUseSoftReboot,
+                    )
+                    OneUiDivider()
                     OneUiSwitchItem(
                         title = stringResource(R.string.settings_umount_modules_default),
                         summary = stringResource(R.string.settings_umount_modules_default_summary),
@@ -268,16 +268,15 @@ fun SettingPagerOneUi(
                         checked = uiState.enableWebDebugging,
                         onCheckedChange = actions.onSetEnableWebDebugging,
                     )
-                    if (uiState.isLateLoadMode) {
-                        OneUiDivider()
-                        OneUiSwitchItem(
-                            title = stringResource(R.string.settings_auto_jailbreak),
-                            summary = stringResource(R.string.settings_auto_jailbreak_summary),
-                            icon = Icons.Filled.Security,
-                            checked = uiState.autoJailbreak,
-                            onCheckedChange = actions.onSetAutoJailbreak,
-                        )
-                    }
+                    OneUiDivider()
+                    OneUiSwitchItem(
+                        title = stringResource(R.string.settings_auto_jailbreak),
+                        summary = stringResource(R.string.settings_auto_jailbreak_summary),
+                        icon = Icons.Filled.Security,
+                        enabled = uiState.isLateLoadMode,
+                        checked = uiState.autoJailbreak,
+                        onCheckedChange = actions.onSetAutoJailbreak,
+                    )
                 }
             }
 
@@ -288,6 +287,7 @@ fun SettingPagerOneUi(
                             title = stringResource(R.string.settings_uninstall),
                             icon = Icons.Filled.DeleteForever,
                             iconTint = MaterialTheme.colorScheme.error,
+                            enabled = !uiState.isLateLoadMode,
                             showChevron = true,
                             onClick = { showUninstallDialog = true },
                         )

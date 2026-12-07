@@ -128,14 +128,16 @@ fun OneUiListItem(
     summary: String? = null,
     icon: ImageVector? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
+    enabled: Boolean = true,
     showChevron: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val contentAlpha = if (enabled) 1f else 0.38f
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (enabled && onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -143,7 +145,7 @@ fun OneUiListItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
+                tint = iconTint.copy(alpha = iconTint.alpha * contentAlpha),
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.width(16.dp))
@@ -153,14 +155,14 @@ fun OneUiListItem(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
             )
             if (!summary.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                 )
             }
         }
@@ -172,7 +174,7 @@ fun OneUiListItem(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
             )
         }
     }
@@ -192,6 +194,7 @@ fun OneUiSwitchItem(
         title = title,
         summary = summary,
         icon = icon,
+        enabled = enabled,
         modifier = modifier,
         onClick = if (enabled) ({ onCheckedChange(!checked) }) else null,
         trailing = {

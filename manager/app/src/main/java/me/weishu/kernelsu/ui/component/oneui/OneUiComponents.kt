@@ -24,12 +24,15 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,7 +81,9 @@ fun OneUiTopBar(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        actions()
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            actions()
+        }
     }
 }
 
@@ -94,8 +99,12 @@ fun OneUiCard(
         .clip(OneUiCardShape)
         .background(containerColor)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+    val resolvedContentColor = MaterialTheme.colorScheme.contentColorFor(containerColor)
+        .let { if (it != Color.Unspecified) it else MaterialTheme.colorScheme.onSurface }
 
-    Column(modifier = cardModifier, content = content)
+    CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
+        Column(modifier = cardModifier, content = content)
+    }
 }
 
 @Composable

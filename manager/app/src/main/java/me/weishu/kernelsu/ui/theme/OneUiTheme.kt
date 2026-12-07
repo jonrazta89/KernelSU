@@ -3,6 +3,7 @@ package me.weishu.kernelsu.ui.theme
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -22,6 +23,10 @@ val OneUiLightColorScheme = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFD6F5E5),
     onSecondaryContainer = Color(0xFF063A1F),
+    tertiary = Color(0xFF00729B),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD0ECFA),
+    onTertiaryContainer = Color(0xFF003549),
     error = Color(0xFFD93E36),
     onError = Color.White,
     errorContainer = Color(0xFFFFDAD6),
@@ -50,6 +55,10 @@ val OneUiDarkColorScheme = darkColorScheme(
     onSecondary = Color.White,
     secondaryContainer = Color(0xFF0E4528),
     onSecondaryContainer = Color(0xFFA7F3C9),
+    tertiary = Color(0xFF6CCDF2),
+    onTertiary = Color(0xFF003549),
+    tertiaryContainer = Color(0xFF0A4D68),
+    onTertiaryContainer = Color(0xFFD0ECFA),
     error = Color(0xFFD93E36),
     onError = Color.White,
     errorContainer = Color(0xFF691815),
@@ -114,7 +123,10 @@ fun OneUiKernelSUTheme(
     CompositionLocalProvider(LocalThemeTraits provides traits) {
         MaterialTheme(
             colorScheme = colorScheme,
-            content = content
-        )
+        ) {
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
+                content()
+            }
+        }
     }
 }

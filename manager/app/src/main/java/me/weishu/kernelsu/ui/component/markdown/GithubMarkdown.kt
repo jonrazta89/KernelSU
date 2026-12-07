@@ -16,6 +16,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -502,10 +503,15 @@ private data class MarkdownColors(
 
 @Composable
 private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color?): MarkdownColors {
+    val colorScheme = MaterialTheme.colorScheme
+    val fgDefault = cssColorFromArgb(colorScheme.onSurface.toArgb())
+    val fgLink = cssColorFromArgb(colorScheme.primary.toArgb())
+    val bgCode = cssColorFromArgb(colorScheme.surfaceContainerHighest.toArgb())
+    val bgRowAlt = cssColorFromArgb(colorScheme.surfaceContainerHigh.toArgb())
     return MarkdownColors(
-        bgCode = "rgba(128, 128, 128, 0.15)",
-        bgRowAlt = "rgba(128, 128, 128, 0.08)",
-        fgDefault = "inherit",
-        fgLink = "#1A73E8"
+        bgCode = bgCode,
+        bgRowAlt = bgRowAlt,
+        fgDefault = fgDefault,
+        fgLink = fgLink,
     )
 }

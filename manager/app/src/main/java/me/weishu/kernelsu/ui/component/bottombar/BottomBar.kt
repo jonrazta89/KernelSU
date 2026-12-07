@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -132,7 +133,7 @@ fun BottomBar(
         destinations.forEachIndexed { index, (_, labelRes, icon) ->
             val selected = mainPagerState.selectedPage == index
             val badge = badgeFor(index, navigationBadge)
-            androidx.compose.material3.NavigationBarItem(
+            NavigationBarItem(
                 selected = selected,
                 onClick = { mainPagerState.animateToPage(index) },
                 icon = {

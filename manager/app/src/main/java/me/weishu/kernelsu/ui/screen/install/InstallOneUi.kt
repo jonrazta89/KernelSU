@@ -23,7 +23,7 @@ import me.weishu.kernelsu.ui.component.oneui.OneUiListItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiTopBar
 
 @Composable
-fun InstallScreenOneUi(
+internal fun InstallScreenOneUi(
     state: InstallUiState,
     actions: InstallScreenActions,
 ) {

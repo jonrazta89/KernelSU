@@ -44,7 +44,7 @@ fun SulogScreenOneUi(
         OneUiSearchField(
             value = state.searchText,
             onValueChange = actions.onSearchTextChange,
-            placeholder = stringResource(R.string.search_apps),
+            placeholder = "Search logs",
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

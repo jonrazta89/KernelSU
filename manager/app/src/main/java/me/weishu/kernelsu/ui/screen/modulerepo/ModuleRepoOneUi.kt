@@ -52,7 +52,7 @@ fun ModuleRepoScreenOneUi(
         OneUiSearchField(
             value = state.searchStatus.searchText,
             onValueChange = actions.onSearchTextChange,
-            placeholder = stringResource(R.string.search_modules),
+            placeholder = "Search modules",
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -127,7 +127,7 @@ fun ModuleRepoDetailScreenOneUi(
                             when {
                                 handle.downloadedUri != null -> stringResource(R.string.install)
                                 handle.isDownloading -> "${handle.progress}%"
-                                else -> stringResource(R.string.module_download)
+                                else -> "Download"
                             }
                         )
                     }

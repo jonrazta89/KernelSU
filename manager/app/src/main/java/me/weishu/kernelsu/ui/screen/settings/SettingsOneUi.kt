@@ -66,8 +66,8 @@ fun SettingPagerOneUi(
                     )
                     OneUiDivider()
                     OneUiSwitchItem(
-                        title = stringResource(R.string.settings_check_module_update),
-                        summary = stringResource(R.string.settings_check_module_update_summary),
+                        title = "Check module updates",
+                        summary = "Automatically check for module updates",
                         icon = Icons.Filled.SystemUpdate,
                         checked = uiState.checkModuleUpdate,
                         onCheckedChange = actions.onSetCheckModuleUpdate,

@@ -135,16 +135,16 @@ fun HomePagerOneUi(
             }
 
             item {
-                OneUiSectionHeader(title = stringResource(R.string.home_device_info))
+                OneUiSectionHeader(title = "Device Info")
                 OneUiCard {
                     OneUiListItem(
                         title = stringResource(R.string.home_kernel),
-                        summary = state.systemInfo.kernelRelease,
+                        summary = state.systemInfo.kernelVersion,
                     )
                     OneUiDivider()
                     OneUiListItem(
                         title = stringResource(R.string.home_manager_version),
-                        summary = "${state.systemInfo.managerVersion.first} (${state.systemInfo.managerVersion.second})",
+                        summary = state.systemInfo.managerVersion,
                     )
                     OneUiDivider()
                     OneUiListItem(

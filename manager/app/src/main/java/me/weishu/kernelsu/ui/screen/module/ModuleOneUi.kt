@@ -114,7 +114,7 @@ fun ModulePagerOneUi(
         OneUiSearchField(
             value = uiState.searchStatus.searchText,
             onValueChange = actions.onSearchTextChange,
-            placeholder = stringResource(R.string.search_modules),
+            placeholder = "Search modules",
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

@@ -83,8 +83,8 @@ fun TemplateConfig(
 ) {
     OneUiCard(modifier = modifier) {
         OneUiListItem(
-            title = stringResource(R.string.app_profile_template_title),
-            summary = profile.rootTemplate?.takeIf { it.isNotBlank() } ?: stringResource(R.string.app_profile_template_none),
+            title = stringResource(R.string.settings_profile_template),
+            summary = profile.rootTemplate?.takeIf { it.isNotBlank() } ?: "None",
             showChevron = true,
             onClick = {
                 val id = profile.rootTemplate

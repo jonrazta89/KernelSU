@@ -67,7 +67,7 @@ fun SuperUserPagerOneUi(
         OneUiSearchField(
             value = uiState.searchStatus.searchText,
             onValueChange = actions.onSearchTextChange,
-            placeholder = stringResource(R.string.search_apps),
+            placeholder = "Search apps",
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

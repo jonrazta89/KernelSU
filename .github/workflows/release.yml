@@ -4,6 +4,12 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (for manual runs)'
+        required: false
+        default: 'samsung-v3.3.1'
+        type: string
 
 permissions:
   contents: write
@@ -67,6 +73,8 @@ jobs:
       - name: release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name || 'samsung-v3.3.1' }}
+          make_latest: true
           files: |
             manager/*.apk
             lkm/lkm-*_kernelsu.ko

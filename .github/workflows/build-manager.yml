@@ -76,25 +76,39 @@ jobs:
           fi
 
       - name: Extract certificate hash and size
-        if: steps.gen.outputs.use_generated == 'true'
         id: extract
         env:
+          USE_GENERATED: ${{ steps.gen.outputs.use_generated }}
           STORE_PASS: ${{ steps.gen.outputs.keystore_password }}
+          PROD_KEYSTORE: ${{ secrets.KEYSTORE }}
+          PROD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PROD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          if [ "$USE_GENERATED" = "true" ]; then
+            KS_FILE="pr-key.jks"
+            KS_ALIAS="pr-key"
+            KS_PASS="$STORE_PASS"
+          else
+            echo "$PROD_KEYSTORE" | base64 -d > key.jks
+            KS_FILE="key.jks"
+            KS_ALIAS="$PROD_KEY_ALIAS"
+            KS_PASS="$PROD_KEYSTORE_PASSWORD"
+          fi
+
           # Export DER certificate
           keytool -exportcert \
-            -alias pr-key \
-            -keystore pr-key.jks \
-            -storepass "$STORE_PASS" \
-            -file pr-cert.der
+            -alias "$KS_ALIAS" \
+            -keystore "$KS_FILE" \
+            -storepass "$KS_PASS" \
+            -file cert.der
 
           # Calculate size in hex
-          SIZE_DEC=$(stat -c%s pr-cert.der)
+          SIZE_DEC=$(stat -c%s cert.der)
           SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
           echo "expected_size=$SIZE_HEX" >> $GITHUB_OUTPUT
 
           # Calculate SHA256 hash
-          HASH=$(sha256sum pr-cert.der | awk '{print $1}')
+          HASH=$(sha256sum cert.der | awk '{print $1}')
           echo "expected_hash=$HASH" >> $GITHUB_OUTPUT
 
           echo "Certificate size: $SIZE_HEX ($SIZE_DEC bytes)"

@@ -3,7 +3,6 @@ package me.weishu.kernelsu.ui.screen.scriptrun
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -27,16 +26,12 @@ import me.weishu.kernelsu.data.script.ParamError
 import me.weishu.kernelsu.data.script.ScriptOutcome
 import me.weishu.kernelsu.data.script.ScriptParam
 import me.weishu.kernelsu.data.script.ScriptRunRecord
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultKind
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultNotice
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenActions
-import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial
-import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMiuix
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionUiState
 import me.weishu.kernelsu.ui.screen.executemoduleaction.saveLog
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
@@ -53,7 +48,6 @@ import java.util.UUID
 fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
-    val uiMode = LocalUiMode.current
     val scope = rememberCoroutineScope()
     val viewModel = viewModel<ScriptRunViewModel>(key = "script-run-${arg.uri}-${arg.registryId}")
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -75,15 +69,8 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
     }
 
     if (state.phase == ScriptRunPhase.RUNNING || state.phase == ScriptRunPhase.FINISHED) {
-        val snackbarHost = remember { SnackbarHostState() }
         val showMessage: (String) -> Unit = { message ->
-            scope.launch {
-                if (uiMode == UiMode.Material) {
-                    snackbarHost.showSnackbar(message)
-                } else {
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                }
-            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
         val finished = state.phase == ScriptRunPhase.FINISHED
         val exitCode = state.exitCode
@@ -115,10 +102,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
             onSaveLog = saveLog(viewModel.logContent, scope, "KernelSU_script_log") { showMessage(it) },
             onClose = { navigator.pop() },
         )
-        when (uiMode) {
-            UiMode.Miuix -> ExecuteModuleActionScreenMiuix(outputState, outputActions)
-            UiMode.Material -> ExecuteModuleActionScreenMaterial(outputState, outputActions, snackbarHost)
-        }
+        // TODO: Implement OneUI ExecuteModuleActionScreen(outputState, outputActions)
         return
     }
 
@@ -139,10 +123,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
         },
     )
 
-    when (uiMode) {
-        UiMode.Miuix -> ScriptRunScreenMiuix(state, actions)
-        UiMode.Material -> ScriptRunScreenMaterial(state, actions)
-    }
+    // TODO: Implement OneUI ScriptRunScreen(state, actions)
 }
 
 @Composable

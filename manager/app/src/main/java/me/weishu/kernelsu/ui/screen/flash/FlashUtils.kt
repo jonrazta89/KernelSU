@@ -5,23 +5,12 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Adb
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.RemoveModerator
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -48,23 +37,20 @@ enum class FlashingStatus {
     FAILED
 }
 
-enum class UninstallType(val icon: ImageVector, val title: Int, val message: Int) {
+enum class UninstallType(val title: Int, val message: Int) {
     TEMPORARY(
-        Icons.Rounded.RemoveModerator,
         R.string.settings_uninstall_temporary,
         R.string.settings_uninstall_temporary_message
     ),
     PERMANENT(
-        Icons.Rounded.DeleteForever,
         R.string.settings_uninstall_permanent,
         R.string.settings_uninstall_permanent_message
     ),
     RESTORE_STOCK_IMAGE(
-        Icons.Rounded.RestartAlt,
         R.string.settings_restore_stock_image,
         R.string.settings_restore_stock_image_message
     ),
-    NONE(Icons.Rounded.Adb, 0, 0)
+    NONE(0, 0)
 }
 
 @Parcelize
@@ -233,41 +219,5 @@ fun JailbreakFlashWarningDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    var countdown by remember { mutableIntStateOf(JAILBREAK_WARNING_COUNTDOWN) }
-
-    LaunchedEffect(Unit) {
-        while (countdown > 0) {
-            delay(1000.milliseconds)
-            countdown--
-        }
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(android.R.string.dialog_alert_title)) },
-        text = {
-            Text(
-                stringResource(R.string.jailbreak_flash_warning),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                enabled = countdown == 0
-            ) {
-                Text(
-                    if (countdown > 0)
-                        stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
-                    else
-                        stringResource(R.string.install_next)
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        }
-    )
+    // TODO: Implement OneUI JailbreakFlashWarningDialog
 }

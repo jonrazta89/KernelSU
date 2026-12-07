@@ -1,7 +1,7 @@
 package me.weishu.kernelsu.ui.screen.template
 
 import android.content.ClipData
-import androidx.compose.material3.SnackbarHostState
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,17 +16,13 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.util.isNetworkAvailable
 import me.weishu.kernelsu.ui.viewmodel.TemplateViewModel
-import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
 
 @Composable
 fun AppProfileTemplateScreen() {
-    val uiMode = LocalUiMode.current
     val navigator = LocalNavigator.current
     val viewModel = viewModel<TemplateViewModel>()
     val screenState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -34,8 +30,6 @@ fun AppProfileTemplateScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val requestKey = "template_edit"
-    val snackBarHost = remember { SnackbarHostState() }
-    val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
 
     LaunchedEffect(Unit) {
         if (screenState.templateList.isEmpty()) {
@@ -46,9 +40,6 @@ fun AppProfileTemplateScreen() {
     LaunchedEffect(Unit) {
         navigator.observeResult<Boolean>(requestKey).collect { success ->
             if (success) {
-                if (uiMode == UiMode.Miuix) {
-                    navigator.clearResult(requestKey)
-                }
                 viewModel.fetchTemplates()
             }
         }
@@ -59,13 +50,7 @@ fun AppProfileTemplateScreen() {
     val exportEmptyText = stringResource(R.string.app_profile_template_export_empty)
 
     fun showMessage(message: String) {
-        scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackBarHost.showSnackbar(message)
-            } else {
-                miuixSnackbarHost.showSnackbar(message)
-            }
-        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     val uiState = screenState.copy(offline = !isNetworkAvailable(context))
@@ -109,42 +94,16 @@ fun AppProfileTemplateScreen() {
             }
         },
         onCreateTemplate = {
-            when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
-                    requestKey,
-                )
-
-                UiMode.Material -> navigator.push(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
-                )
-            }
+            navigator.push(
+                Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
+            )
         },
         onOpenTemplate = { template ->
-            when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
-                    Route.TemplateEditor(template, !template.local),
-                    requestKey,
-                )
-
-                UiMode.Material -> navigator.push(
-                    Route.TemplateEditor(template, !template.local)
-                )
-            }
+            navigator.push(
+                Route.TemplateEditor(template, !template.local)
+            )
         },
     )
 
-    when (uiMode) {
-        UiMode.Miuix -> AppProfileTemplateScreenMiuix(
-            state = uiState,
-            actions = actions,
-            snackBarHost = miuixSnackbarHost,
-        )
-
-        UiMode.Material -> AppProfileTemplateScreenMaterial(
-            state = uiState,
-            actions = actions,
-            snackBarHost = snackBarHost,
-        )
-    }
+    // TODO: Implement OneUI AppProfileTemplateScreen(uiState, actions)
 }

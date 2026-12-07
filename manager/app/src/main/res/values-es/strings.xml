@@ -252,8 +252,6 @@
     <string name="settings_monet">Activar Monet</string>
     <string name="settings_key_color">Color principal</string>
     <string name="settings_key_color_default">Predeterminado</string>
-    <string name="settings_ui_mode">Estilo de la interfaz</string>
-    <string name="settings_ui_mode_summary">Elige el estilo de la interfaz.</string>
     <string name="settings_page_scale">Escala de página</string>
     <string name="settings_page_scale_summary">Ajusta la escala de visualización global.</string>
     <string name="settings_module_description_max_lines">Líneas máximas de la descripción del módulo</string>

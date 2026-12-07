@@ -5,8 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutCubic
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +82,7 @@ fun ExpandableDescriptionText(
     maxLinesLimit: Int,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    style: TextStyle = LocalTextStyle.current,
+    style: TextStyle = TextStyle.Default,
     fontSize: TextUnit = TextUnit.Unspecified,
     textDecoration: TextDecoration? = null,
     onCanExpandChange: (Boolean) -> Unit = {},
@@ -110,25 +109,24 @@ fun ExpandableDescriptionText(
     SubcomposeLayout(
         modifier = modifier.clipToBounds()
     ) { constraints ->
+        val resolvedStyle = style.copy(
+            color = color,
+            fontSize = if (fontSize != TextUnit.Unspecified) fontSize else style.fontSize,
+            textDecoration = textDecoration ?: style.textDecoration,
+        )
         val collapsedPlaceable = subcompose(DescriptionSlot.Collapsed) {
-            Text(
+            BasicText(
                 text = text,
-                color = color,
-                style = style,
-                fontSize = fontSize,
-                textDecoration = textDecoration,
+                style = resolvedStyle,
                 maxLines = maxLinesLimit,
                 overflow = TextOverflow.Ellipsis
             )
         }.first().measure(constraints)
 
         val expandedPlaceable = subcompose(DescriptionSlot.Expanded) {
-            Text(
+            BasicText(
                 text = text,
-                color = color,
-                style = style,
-                fontSize = fontSize,
-                textDecoration = textDecoration,
+                style = resolvedStyle,
                 maxLines = Int.MAX_VALUE,
                 overflow = TextOverflow.Clip
             )

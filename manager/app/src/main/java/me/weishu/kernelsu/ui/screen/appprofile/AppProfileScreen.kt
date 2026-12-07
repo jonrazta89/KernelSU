@@ -127,5 +127,5 @@ fun AppProfileScreen(uid: Int) {
         },
     )
 
-    // TODO: Implement OneUI AppProfileScreen(state, actions)
+    AppProfileScreenOneUi(state, actions)
 }

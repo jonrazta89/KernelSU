@@ -102,7 +102,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
             onSaveLog = saveLog(viewModel.logContent, scope, "KernelSU_script_log") { showMessage(it) },
             onClose = { navigator.pop() },
         )
-        // TODO: Implement OneUI ExecuteModuleActionScreen(outputState, outputActions)
+        me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenOneUi(outputState, outputActions)
         return
     }
 
@@ -123,7 +123,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
         },
     )
 
-    // TODO: Implement OneUI ScriptRunScreen(state, actions)
+    ScriptRunScreenOneUi(state, actions)
 }
 
 @Composable

@@ -194,15 +194,64 @@ class SuRequestActivity : ComponentActivity() {
                 ) { /* consume taps on scrim */ },
             contentAlignment = Alignment.BottomCenter
         ) {
-            // TODO: Implement OneUI SuRequest sheet
-            Box(
+            androidx.compose.material3.Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(Color(0xFF1C1C1E))
-                    .padding(24.dp)
-            )
+                    .windowInsetsPadding(WindowInsets.navigationBars),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    androidx.compose.material3.Text(
+                        text = "Superuser Request",
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    androidx.compose.material3.Text(
+                        text = "$appLabel ($packageName)",
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    androidx.compose.material3.Text(
+                        text = "${countdown}s",
+                        style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        androidx.compose.material3.FilledTonalButton(
+                            onClick = onDeny,
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            shape = RoundedCornerShape(24.dp),
+                        ) {
+                            androidx.compose.material3.Text("Deny")
+                        }
+                        androidx.compose.material3.Button(
+                            onClick = onGrant,
+                            modifier = Modifier.weight(1f).height(50.dp),
+                            shape = RoundedCornerShape(24.dp),
+                        ) {
+                            androidx.compose.material3.Text("Grant")
+                        }
+                    }
+                }
+            }
         }
     }
 

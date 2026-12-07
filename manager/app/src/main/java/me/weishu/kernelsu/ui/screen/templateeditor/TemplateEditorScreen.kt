@@ -105,5 +105,5 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
         },
     )
 
-    // TODO: Implement OneUI TemplateEditorScreen(uiState, actions)
+    TemplateEditorScreenOneUi(uiState, actions)
 }

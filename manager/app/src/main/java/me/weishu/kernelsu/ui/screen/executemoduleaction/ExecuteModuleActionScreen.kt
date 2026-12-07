@@ -65,5 +65,5 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean = false) {
         onClose = exitExecute,
     )
 
-    // TODO: Implement OneUI ExecuteModuleActionScreen(state, actions)
+    ExecuteModuleActionScreenOneUi(state, actions)
 }

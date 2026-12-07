@@ -276,5 +276,5 @@ fun InstallScreen() {
         }
     )
 
-    // TODO: Implement OneUI InstallScreen(state, actions)
+    InstallScreenOneUi(state, actions)
 }

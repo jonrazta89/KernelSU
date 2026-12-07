@@ -219,5 +219,31 @@ fun JailbreakFlashWarningDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    // TODO: Implement OneUI JailbreakFlashWarningDialog
+    var countdown by remember { mutableIntStateOf(JAILBREAK_WARNING_COUNTDOWN) }
+    LaunchedEffect(Unit) {
+        while (countdown > 0) {
+            delay(1000.milliseconds)
+            countdown--
+        }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(android.R.string.dialog_alert_title)) },
+        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.jailbreak_flash_warning)) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onConfirm, enabled = countdown == 0) {
+                androidx.compose.material3.Text(
+                    if (countdown > 0)
+                        androidx.compose.ui.res.stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
+                    else
+                        androidx.compose.ui.res.stringResource(R.string.install_next)
+                )
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }

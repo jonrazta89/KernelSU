@@ -53,7 +53,7 @@ fun SulogScreen() {
         onSelectFile = viewModel::refresh,
     )
 
-    // TODO: Implement OneUI SulogScreen(state, actions)
+    SulogScreenOneUi(state, actions)
 }
 
 @Composable

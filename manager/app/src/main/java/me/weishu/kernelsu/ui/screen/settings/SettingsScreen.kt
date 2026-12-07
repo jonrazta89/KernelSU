@@ -58,5 +58,5 @@ fun SettingPager(
         onOpenAbout = { navigator.push(Route.About) },
     )
 
-    // TODO: Implement OneUI SettingPager(uiState, actions, bottomInnerPadding)
+    SettingPagerOneUi(uiState, actions, bottomInnerPadding)
 }

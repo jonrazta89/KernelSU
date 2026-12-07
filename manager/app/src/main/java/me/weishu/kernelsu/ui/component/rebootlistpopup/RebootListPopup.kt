@@ -4,7 +4,11 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import me.weishu.kernelsu.Natives
@@ -57,5 +61,30 @@ fun rememberRebootAction(): (String) -> Unit {
 
 @Composable
 fun RebootListPopup() {
-    // TODO: Implement OneUI RebootListPopup
+    var expanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val options = getRebootListOption()
+    val rebootAction = rememberRebootAction()
+
+    androidx.compose.foundation.layout.Box {
+        androidx.compose.material3.IconButton(onClick = { expanded = true }) {
+            androidx.compose.material3.Icon(
+                imageVector = androidx.compose.material.icons.Icons.Filled.PowerSettingsNew,
+                contentDescription = stringResource(R.string.reboot),
+            )
+        }
+        androidx.compose.material3.DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            options.forEach { option ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { androidx.compose.material3.Text(stringResource(option.labelRes)) },
+                    onClick = {
+                        expanded = false
+                        rebootAction(option.reason)
+                    },
+                )
+            }
+        }
+    }
 }

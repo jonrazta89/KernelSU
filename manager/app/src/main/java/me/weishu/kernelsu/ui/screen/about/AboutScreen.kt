@@ -28,5 +28,5 @@ fun AboutScreen() {
         onOpenLink = uriHandler::openUri,
     )
 
-    // TODO: Implement OneUI AboutScreen(state, actions)
+    AboutScreenOneUi(state, actions)
 }

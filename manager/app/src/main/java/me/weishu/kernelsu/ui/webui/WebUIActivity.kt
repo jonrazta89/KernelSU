@@ -105,6 +105,6 @@ private fun LoadingContent() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        // TODO: Implement OneUI loading indicator
+        androidx.compose.material3.CircularProgressIndicator()
     }
 }

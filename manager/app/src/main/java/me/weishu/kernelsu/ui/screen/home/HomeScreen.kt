@@ -77,5 +77,9 @@ fun HomePager(
         },
     )
 
-    // TODO: Implement OneUI HomePager(uiState, actions, bottomInnerPadding)
+    HomePagerOneUi(
+        state = uiState,
+        actions = actions,
+        bottomInnerPadding = bottomInnerPadding,
+    )
 }

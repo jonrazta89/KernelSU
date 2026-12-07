@@ -194,5 +194,10 @@ fun ModulePager(
         },
     )
 
-    // TODO: Implement OneUI ModulePager(rawUiState, viewModel.moduleEvent, actions, bottomInnerPadding)
+    ModulePagerOneUi(
+        uiState = rawUiState,
+        moduleEvent = viewModel.moduleEvent,
+        actions = actions,
+        bottomInnerPadding = bottomInnerPadding,
+    )
 }

@@ -105,5 +105,5 @@ fun AppProfileTemplateScreen() {
         },
     )
 
-    // TODO: Implement OneUI AppProfileTemplateScreen(uiState, actions)
+    AppProfileTemplateScreenOneUi(uiState, actions)
 }

@@ -84,5 +84,5 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
         onDismissJailbreakWarning = dropUnlessResumed { navigator.pop() },
     )
 
-    // TODO: Implement OneUI FlashScreen(state, actions)
+    FlashScreenOneUi(state, actions)
 }

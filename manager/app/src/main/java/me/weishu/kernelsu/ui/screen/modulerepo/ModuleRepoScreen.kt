@@ -96,7 +96,7 @@ fun ModuleRepoScreen() {
         },
     )
 
-    // TODO: Implement OneUI ModuleRepoScreen(state, actions)
+    ModuleRepoScreenOneUi(state, actions)
 }
 
 @Composable
@@ -152,7 +152,7 @@ fun ModuleRepoDetailScreen(module: RepoModuleArg) {
         onRetry = { detailVm.load(module.moduleId, force = true) },
     )
 
-    // TODO: Implement OneUI ModuleRepoDetailScreen(state, actions)
+    ModuleRepoDetailScreenOneUi(state, actions)
 }
 
 /** UI state of downloading one release ZIP. */

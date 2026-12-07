@@ -2,6 +2,7 @@ package me.weishu.kernelsu.ui.component.dialog
 
 import android.os.Parcelable
 import android.util.Log
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -306,7 +307,20 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
     val visible = remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
-    // TODO: Implement OneUI LoadingDialog
+    if (visible.value) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {},
+            text = {
+                androidx.compose.foundation.layout.Box(
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                ) {
+                    androidx.compose.material3.CircularProgressIndicator()
+                }
+            },
+        )
+    }
 
     return remember {
         LoadingDialogHandleImpl(visible, coroutineScope)
@@ -330,7 +344,39 @@ private fun rememberConfirmDialog(visuals: ConfirmDialogVisuals, callback: Confi
         }
     )
 
-    // TODO: Implement OneUI ConfirmDialog
+    if (visible.value) {
+        val v = handle.visuals
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
+            title = { androidx.compose.material3.Text(v.title) },
+            text = v.content?.let { contentText ->
+                {
+                    if (v.isMarkdown || v.isHtml) {
+                        me.weishu.kernelsu.ui.component.markdown.MarkdownContent(
+                            content = contentText,
+                            isMarkdown = v.isMarkdown,
+                        )
+                    } else {
+                        androidx.compose.material3.Text(contentText)
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } }
+                ) {
+                    androidx.compose.material3.Text(v.confirm ?: androidx.compose.ui.res.stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } }
+                ) {
+                    androidx.compose.material3.Text(v.dismiss ?: androidx.compose.ui.res.stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
 
     return handle
 }

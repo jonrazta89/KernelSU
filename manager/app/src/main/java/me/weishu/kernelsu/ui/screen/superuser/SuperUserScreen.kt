@@ -78,5 +78,9 @@ fun SuperUserPager(
         onOpenProfile = onOpenProfile,
     )
 
-    // TODO: Implement OneUI SuperUserPager(uiState, actions, bottomInnerPadding)
+    SuperUserPagerOneUi(
+        uiState = uiState,
+        actions = actions,
+        bottomInnerPadding = bottomInnerPadding,
+    )
 }

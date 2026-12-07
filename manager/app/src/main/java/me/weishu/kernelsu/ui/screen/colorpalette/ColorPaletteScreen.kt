@@ -44,5 +44,5 @@ fun ColorPaletteScreen() {
         onSetModuleDescriptionMaxLines = viewModel::setModuleDescriptionMaxLines,
     )
 
-    // TODO: Implement OneUI ColorPaletteScreen(state, actions)
+    ColorPaletteScreenOneUi(state, actions)
 }

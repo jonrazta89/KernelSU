@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag name (for manual runs)'
+        description: 'Optional custom release tag (leave empty for samsung-v3.3.1-<verCode>-<sha>)'
         required: false
-        default: 'samsung-v3.3.1'
+        default: ''
         type: string
 
 permissions:
@@ -67,13 +67,43 @@ jobs:
             fi
           done
 
+      - name: Prepare release metadata and rename APK
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:8}"
+          APK_PATH=$(find manager -maxdepth 1 -type f -name '*.apk' | head -n 1)
+          APK_BASE=$(basename "$APK_PATH")
+          VER_CODE=$(echo "$APK_BASE" | sed -nE 's/.*_([0-9]+)-release\.apk$/\1/p')
+          if [ -z "$VER_CODE" ]; then
+            VER_CODE="0"
+          fi
+          BUILD_ID="${VER_CODE}-${SHORT_SHA}"
+          NEW_APK="manager/KernelSU_Samsung_v3.3.1_${BUILD_ID}-release.apk"
+          if [ -n "$APK_PATH" ] && [ "$APK_PATH" != "$NEW_APK" ]; then
+            mv "$APK_PATH" "$NEW_APK"
+          fi
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="samsung-v3.3.1-${BUILD_ID}"
+          fi
+          echo "tag_name=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "release_name=Samsung v3.3.1 (${BUILD_ID})" >> "$GITHUB_OUTPUT"
+
       - name: Display structure of downloaded files
         run: ls -R
 
       - name: release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag_name || 'samsung-v3.3.1' }}
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          name: ${{ steps.meta.outputs.release_name }}
           make_latest: true
           files: |
             manager/*.apk

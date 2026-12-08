@@ -82,7 +82,7 @@ jobs:
             VER_CODE="0"
           fi
           BUILD_ID="${VER_CODE}-${SHORT_SHA}"
-          NEW_APK="manager/KernelSU_Samsung_v3.3.1_${BUILD_ID}-release.apk"
+          NEW_APK="manager/OneSU_Samsung_v3.3.1_${BUILD_ID}-release.apk"
           if [ -n "$APK_PATH" ] && [ "$APK_PATH" != "$NEW_APK" ]; then
             mv "$APK_PATH" "$NEW_APK"
           fi

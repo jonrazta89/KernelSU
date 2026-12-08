@@ -26,18 +26,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -187,6 +190,10 @@ fun HomePagerOneUi(
 
             item {
                 SupportLinksCard(onOpenUrl = actions.onOpenUrl)
+            }
+
+            item {
+                CheckUpdateCard(state = state, actions = actions)
             }
         }
     }
@@ -485,6 +492,112 @@ private fun SupportLinksCard(
             icon = Icons.AutoMirrored.Filled.MenuBook,
             showChevron = true,
             onClick = { onOpenUrl(learnMoreUrl) },
+        )
+    }
+}
+
+@Composable
+private fun CheckUpdateCard(
+    state: HomeUiState,
+    actions: HomeActions,
+) {
+    val latest = state.latestVersionInfo
+    val updateDialog = rememberConfirmDialog(
+        onConfirm = {
+            val targetUrl = latest.downloadUrl.ifEmpty {
+                latest.releaseUrl.ifEmpty { "https://github.com/jonrazta89/OneSU/releases" }
+            }
+            actions.onOpenUrl(targetUrl)
+        },
+    )
+
+    val buildMeta = buildString {
+        if (latest.versionName.isNotEmpty()) append("v${latest.versionName}")
+        if (latest.versionCode > 0) {
+            if (isNotEmpty()) append(" ")
+            append("(${latest.versionCode}")
+            if (latest.commitSha.isNotEmpty()) append(" · ${latest.commitSha.take(8)}")
+            append(")")
+        }
+        if (latest.assetSize > 0L) {
+            val mb = latest.assetSize / (1024f * 1024f)
+            append(String.format(java.util.Locale.ROOT, " · %.1f MB", mb))
+        }
+        if (latest.publishedAt.isNotEmpty()) {
+            append(" · ${latest.publishedAt}")
+        }
+    }
+
+    val title = when {
+        state.isCheckingUpdate -> "Checking for updates…"
+        state.hasUpdate -> "Update available"
+        state.updateCheckFailed -> "Update check failed"
+        state.updateCheckedOnce -> "OneSU is up to date"
+        else -> "Check for updates"
+    }
+    val summary = when {
+        state.isCheckingUpdate -> "Fetching latest release from jonrazta89/OneSU"
+        state.hasUpdate -> buildMeta.ifEmpty { "Version ${latest.versionCode} available" }
+        state.updateCheckFailed -> "Tap to retry · Current: ${state.currentManagerVersionCode}"
+        state.updateCheckedOnce && buildMeta.isNotEmpty() -> "Latest: $buildMeta · Tap to re-check"
+        else -> "OneSU Releases · Current: ${state.currentManagerVersionCode}"
+    }
+    val icon = when {
+        state.updateCheckedOnce && !state.hasUpdate && !state.updateCheckFailed -> Icons.Filled.CheckCircle
+        else -> Icons.Filled.SystemUpdate
+    }
+    val iconTint = when {
+        state.hasUpdate -> MaterialTheme.colorScheme.tertiary
+        state.updateCheckedOnce && !state.updateCheckFailed -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.primary
+    }
+
+    OneUiCard {
+        OneUiListItem(
+            title = title,
+            summary = summary,
+            icon = icon,
+            iconTint = iconTint,
+            showChevron = !state.isCheckingUpdate && !state.hasUpdate,
+            trailing = when {
+                state.isCheckingUpdate -> {
+                    {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                }
+                state.hasUpdate -> {
+                    {
+                        StatusTag(
+                            label = if (latest.versionName.isNotEmpty()) "v${latest.versionName}" else "NEW",
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                            backgroundColor = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
+                }
+                else -> null
+            },
+            onClick = {
+                if (state.isCheckingUpdate) return@OneUiListItem
+                if (state.hasUpdate) {
+                    val dialogTitle = latest.releaseName.ifEmpty { "OneSU Update (${latest.versionCode})" }
+                    val headerLines = buildString {
+                        if (latest.assetName.isNotEmpty()) append("**APK:** `${latest.assetName}`\n\n")
+                        if (buildMeta.isNotEmpty()) append("**Build:** $buildMeta\n\n")
+                        if (latest.changelog.isNotBlank()) append(latest.changelog)
+                    }
+                    updateDialog.showConfirm(
+                        title = dialogTitle,
+                        content = headerLines.ifBlank { "Download ${latest.assetName.ifEmpty { "latest APK" }}?" },
+                        markdown = true,
+                        confirm = "Download",
+                    )
+                } else {
+                    actions.onCheckUpdateClick()
+                }
+            },
         )
     }
 }

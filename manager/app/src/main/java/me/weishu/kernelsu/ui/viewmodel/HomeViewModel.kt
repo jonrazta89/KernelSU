@@ -36,10 +36,38 @@ class HomeViewModel(
     fun refresh() {
         viewModelScope.launch {
             val baseState = withContext(Dispatchers.IO) { buildState() }
-            _uiState.update { baseState }
+            _uiState.update { prev ->
+                baseState.copy(
+                    latestVersionInfo = prev.latestVersionInfo,
+                    isCheckingUpdate = prev.isCheckingUpdate,
+                    updateCheckedOnce = prev.updateCheckedOnce,
+                    updateCheckFailed = prev.updateCheckFailed,
+                )
+            }
             if (baseState.checkUpdateEnabled) {
                 val latestVersionInfo = withContext(Dispatchers.IO) { checkNewVersion() }
-                _uiState.update { it.copy(latestVersionInfo = latestVersionInfo) }
+                _uiState.update {
+                    it.copy(
+                        latestVersionInfo = latestVersionInfo,
+                        updateCheckedOnce = latestVersionInfo.versionCode > 0,
+                    )
+                }
+            }
+        }
+    }
+
+    fun checkUpdate() {
+        if (_uiState.value.isCheckingUpdate) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingUpdate = true, updateCheckFailed = false) }
+            val latestVersionInfo = withContext(Dispatchers.IO) { checkNewVersion() }
+            _uiState.update {
+                it.copy(
+                    latestVersionInfo = latestVersionInfo,
+                    isCheckingUpdate = false,
+                    updateCheckedOnce = true,
+                    updateCheckFailed = latestVersionInfo.versionCode == 0,
+                )
             }
         }
     }

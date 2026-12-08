@@ -22,6 +22,9 @@ data class HomeUiState(
     val isLateLoadMode: Boolean,
     val checkUpdateEnabled: Boolean,
     val latestVersionInfo: LatestVersionInfo,
+    val isCheckingUpdate: Boolean = false,
+    val updateCheckedOnce: Boolean = false,
+    val updateCheckFailed: Boolean = false,
     val currentManagerVersionCode: Long,
     val systemInfo: SystemInfo,
 ) {
@@ -64,4 +67,5 @@ data class HomeActions(
     val onInstallClick: () -> Unit,
     val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
+    val onCheckUpdateClick: () -> Unit = {},
 )

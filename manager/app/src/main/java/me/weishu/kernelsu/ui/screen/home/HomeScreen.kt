@@ -75,6 +75,7 @@ fun HomePager(
                 }
             }
         },
+        onCheckUpdateClick = viewModel::checkUpdate,
     )
 
     HomePagerOneUi(

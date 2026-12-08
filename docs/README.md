@@ -62,3 +62,4 @@ For information on reporting security vulnerabilities in KernelSU, see [SECURITY
 - [Diamorphine](https://github.com/m0nad/Diamorphine): Some rootkit skills.
 - [diabl0w](https://github.com/diabl0w/KernelSU): Samsung jailbreak compatibility (DEFEX, KDP, RKP).
 - [fahadalijaved23](https://github.com/fahadalijaved23/KernelSU): SU request popup.
+- [tribalfs](https://github.com/tribalfs/sesl-androidx): Samsung OneUI design reference.

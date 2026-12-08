@@ -60,3 +60,5 @@ For information on reporting security vulnerabilities in KernelSU, see [SECURITY
 - [Magisk](https://github.com/topjohnwu/Magisk): The powerful root tool.
 - [genuine](https://github.com/brevent/genuine/): APK v2 signature validation.
 - [Diamorphine](https://github.com/m0nad/Diamorphine): Some rootkit skills.
+- [diabl0w](https://github.com/diabl0w/KernelSU): Samsung jailbreak compatibility (DEFEX, KDP, RKP).
+- [fahadalijaved23](https://github.com/fahadalijaved23/KernelSU): SU request popup.

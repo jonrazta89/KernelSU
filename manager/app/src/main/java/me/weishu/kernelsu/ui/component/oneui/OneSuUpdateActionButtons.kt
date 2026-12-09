@@ -73,11 +73,11 @@ fun OneSuUpdateActionButtons(
         ) {
             Icon(
                 imageVector = Icons.Filled.InstallMobile,
-                contentDescription = "Update & Install",
+                contentDescription = "DL & Install",
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(6.dp))
-            Text(if (activeAction == "install") "$progress%" else "Update & Install", maxLines = 1)
+            Text(if (activeAction == "install") "$progress%" else "DL & Install", maxLines = 1)
         }
 
         FilledTonalButton(
@@ -110,11 +110,11 @@ fun OneSuUpdateActionButtons(
         ) {
             Icon(
                 imageVector = Icons.Filled.Download,
-                contentDescription = "Update & Save",
+                contentDescription = "Save Apk",
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(6.dp))
-            Text(if (activeAction == "save") "$progress%" else "Update & Save", maxLines = 1)
+            Text(if (activeAction == "save") "$progress%" else "Save Apk", maxLines = 1)
         }
     }
 }

@@ -108,12 +108,6 @@ fun HomePagerOneUi(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.checkUpdateEnabled) {
-                item {
-                    UpdateCard(state = state, actions = actions)
-                }
-            }
-
             if (state.showManagerPrBuildWarning) {
                 item {
                     WarningCard(
@@ -181,6 +175,10 @@ fun HomePagerOneUi(
             }
 
             item {
+                CheckUpdateCard(state = state, actions = actions)
+            }
+
+            item {
                 StatusCard(state = state, actions = actions)
             }
 
@@ -190,10 +188,6 @@ fun HomePagerOneUi(
 
             item {
                 SupportLinksCard(onOpenUrl = actions.onOpenUrl)
-            }
-
-            item {
-                CheckUpdateCard(state = state, actions = actions)
             }
         }
     }

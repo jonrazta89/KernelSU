@@ -61,6 +61,7 @@ import me.weishu.kernelsu.ui.component.oneui.OneUiCard
 import me.weishu.kernelsu.ui.component.oneui.OneUiDivider
 import me.weishu.kernelsu.ui.component.oneui.OneUiListItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiTopBar
+import me.weishu.kernelsu.ui.component.oneui.OneSuUpdateActionButtons
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 
@@ -593,5 +594,8 @@ private fun CheckUpdateCard(
                 }
             },
         )
+        if (latest.downloadUrl.isNotBlank()) {
+            OneSuUpdateActionButtons(latest = latest)
+        }
     }
 }

@@ -63,6 +63,7 @@ import me.weishu.kernelsu.ui.component.oneui.OneUiDivider
 import me.weishu.kernelsu.ui.component.oneui.OneUiListItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiSwitchItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiTopBar
+import me.weishu.kernelsu.ui.component.oneui.OneSuUpdateActionButtons
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
@@ -248,6 +249,9 @@ fun SettingPagerOneUi(
                             }
                         },
                     )
+                    if (latestInfo.downloadUrl.isNotBlank()) {
+                        OneSuUpdateActionButtons(latest = latestInfo)
+                    }
                     OneUiDivider()
                     OneUiSwitchItem(
                         title = stringResource(R.string.settings_module_check_update),

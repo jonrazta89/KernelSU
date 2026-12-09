@@ -594,7 +594,7 @@ private fun CheckUpdateCard(
                 }
             },
         )
-        if (latest.downloadUrl.isNotBlank()) {
+        if (state.hasUpdate && latest.downloadUrl.isNotBlank()) {
             OneSuUpdateActionButtons(latest = latest)
         }
     }

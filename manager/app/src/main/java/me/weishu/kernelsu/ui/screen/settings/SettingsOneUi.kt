@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.EnhancedEncryption
 import androidx.compose.material.icons.filled.FolderDelete
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -42,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,13 +55,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ksuApp
+import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.component.oneui.OneUiCard
 import me.weishu.kernelsu.ui.component.oneui.OneUiDivider
 import me.weishu.kernelsu.ui.component.oneui.OneUiListItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiSwitchItem
 import me.weishu.kernelsu.ui.component.oneui.OneUiTopBar
+import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
+import me.weishu.kernelsu.ui.screen.home.getManagerVersion
+import me.weishu.kernelsu.ui.util.checkNewVersion
+import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
 import me.weishu.kernelsu.ui.util.getBugreportFile
 
 @Composable
@@ -140,6 +150,38 @@ fun SettingPagerOneUi(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
+                val uriHandler = LocalUriHandler.current
+                val currentVersionCode = remember { getManagerVersion(ksuApp).versionCode }
+                var latestInfo by remember { mutableStateOf(LatestVersionInfo()) }
+                var isChecking by remember { mutableStateOf(false) }
+                var checkedOnce by remember { mutableStateOf(false) }
+                var checkFailed by remember { mutableStateOf(false) }
+                val hasUpdate = latestInfo.versionCode > currentVersionCode
+                val updateDialog = rememberConfirmDialog(
+                    onConfirm = {
+                        val targetUrl = latestInfo.downloadUrl.ifEmpty {
+                            latestInfo.releaseUrl.ifEmpty { "https://github.com/jonrazta89/OneSU/releases" }
+                        }
+                        uriHandler.openUri(targetUrl)
+                    },
+                )
+                val buildMeta = buildString {
+                    if (latestInfo.versionName.isNotEmpty()) append("v${latestInfo.versionName}")
+                    if (latestInfo.versionCode > 0) {
+                        if (isNotEmpty()) append(" ")
+                        append("(${latestInfo.versionCode}")
+                        if (latestInfo.commitSha.isNotEmpty()) append(" · ${latestInfo.commitSha.take(8)}")
+                        append(")")
+                    }
+                    if (latestInfo.assetSize > 0L) {
+                        val mb = latestInfo.assetSize / (1024f * 1024f)
+                        append(String.format(java.util.Locale.ROOT, " · %.1f MB", mb))
+                    }
+                    if (latestInfo.publishedAt.isNotEmpty()) {
+                        append(" · ${latestInfo.publishedAt}")
+                    }
+                }
+
                 OneUiCard {
                     OneUiSwitchItem(
                         title = stringResource(R.string.settings_check_update),
@@ -147,6 +189,72 @@ fun SettingPagerOneUi(
                         icon = Icons.Filled.SystemUpdate,
                         checked = uiState.checkUpdate,
                         onCheckedChange = actions.onSetCheckUpdate,
+                    )
+                    OneUiDivider()
+                    OneUiListItem(
+                        title = when {
+                            isChecking -> "Checking for OneSU updates…"
+                            hasUpdate -> "Update available"
+                            checkFailed -> "Update check failed"
+                            checkedOnce -> "OneSU is up to date"
+                            else -> "Check for OneSU updates"
+                        },
+                        summary = when {
+                            isChecking -> "Fetching latest release from jonrazta89/OneSU"
+                            hasUpdate -> buildMeta.ifEmpty { "Version ${latestInfo.versionCode} available" }
+                            checkFailed -> "Tap to retry · Current: $currentVersionCode"
+                            checkedOnce && buildMeta.isNotEmpty() -> "Latest: $buildMeta · Tap to re-check"
+                            else -> "OneSU Releases · Current: $currentVersionCode"
+                        },
+                        icon = if (checkedOnce && !hasUpdate && !checkFailed) Icons.Filled.CheckCircle else Icons.Filled.SystemUpdate,
+                        iconTint = when {
+                            hasUpdate -> MaterialTheme.colorScheme.tertiary
+                            checkedOnce && !checkFailed -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.primary
+                        },
+                        showChevron = !isChecking && !hasUpdate,
+                        trailing = when {
+                            isChecking -> {
+                                { CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) }
+                            }
+                            hasUpdate -> {
+                                {
+                                    StatusTag(
+                                        label = if (latestInfo.versionName.isNotEmpty()) "v${latestInfo.versionName}" else "NEW",
+                                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                                        backgroundColor = MaterialTheme.colorScheme.tertiary,
+                                    )
+                                }
+                            }
+                            else -> null
+                        },
+                        onClick = {
+                            if (isChecking) return@OneUiListItem
+                            if (hasUpdate) {
+                                val dialogTitle = latestInfo.releaseName.ifEmpty { "OneSU Update (${latestInfo.versionCode})" }
+                                val headerLines = buildString {
+                                    if (latestInfo.assetName.isNotEmpty()) append("**APK:** `${latestInfo.assetName}`\n\n")
+                                    if (buildMeta.isNotEmpty()) append("**Build:** $buildMeta\n\n")
+                                    if (latestInfo.changelog.isNotBlank()) append(latestInfo.changelog)
+                                }
+                                updateDialog.showConfirm(
+                                    title = dialogTitle,
+                                    content = headerLines.ifBlank { "Download ${latestInfo.assetName.ifEmpty { "latest APK" }}?" },
+                                    markdown = true,
+                                    confirm = "Download",
+                                )
+                            } else {
+                                scope.launch {
+                                    isChecking = true
+                                    checkFailed = false
+                                    val info = withContext(Dispatchers.IO) { checkNewVersion() }
+                                    latestInfo = info
+                                    isChecking = false
+                                    checkedOnce = true
+                                    checkFailed = info.versionCode == 0
+                                }
+                            }
+                        },
                     )
                     OneUiDivider()
                     OneUiSwitchItem(

@@ -183,14 +183,6 @@ fun SettingPagerOneUi(
                 }
 
                 OneUiCard {
-                    OneUiSwitchItem(
-                        title = stringResource(R.string.settings_check_update),
-                        summary = stringResource(R.string.settings_check_update_summary),
-                        icon = Icons.Filled.SystemUpdate,
-                        checked = uiState.checkUpdate,
-                        onCheckedChange = actions.onSetCheckUpdate,
-                    )
-                    OneUiDivider()
                     OneUiListItem(
                         title = when {
                             isChecking -> "Checking for OneSU updates…"
